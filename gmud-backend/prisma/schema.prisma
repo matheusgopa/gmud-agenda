@@ -1,0 +1,52 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Solicitacao {
+  id             Int       @id @default(autoincrement())
+  solicitante    String
+  origem         String     // nome do médico ou supervisor
+  tipoAgenda     String     // "Convênio", "HSM+", "Convênio + HSM+"
+  tiposAgenda    String[]   // array completo para filtros
+  
+  observacao     String?
+  dataEnvio      DateTime   @default(now())
+  status         String     @default("Pendente")
+
+  dias           Dia[]
+  historicoTI    HistoricoTI[]
+
+  anexo          String?    // URL
+  numeroSolicitacao String?
+
+  responsavelTI  String?
+
+  criadaEm       DateTime   @default(now())
+  atualizadaEm   DateTime   @updatedAt
+}
+
+model Dia {
+  id             Int       @id @default(autoincrement())
+  solicitacaoId  Int
+  data           String    // yyyy-MM-dd
+  inicio         String    // HH:mm
+  tipo           String
+
+  solicitacao    Solicitacao @relation(fields: [solicitacaoId], references: [id])
+}
+
+model HistoricoTI {
+  id             Int       @id @default(autoincrement())
+  solicitacaoId  Int
+  data           DateTime   @default(now())
+  usuario        String
+  acao           String
+  status         String?
+
+  solicitacao    Solicitacao @relation(fields: [solicitacaoId], references: [id])
+}
